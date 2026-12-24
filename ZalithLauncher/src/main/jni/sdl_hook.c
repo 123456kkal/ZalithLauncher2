@@ -196,6 +196,17 @@ static int sdlGlesMajorVersion(void) {
     return version >= 2 && version <= 3 ? version : 2;
 }
 
+// Optional EGL_KHR_create_context minor version request. This is opt-in so
+// existing ES2/ES3 renderers keep their previous context selection behavior.
+static int sdlGlesMinorVersion(void) {
+    const char *value = getenv("POJAV_GLES_MINOR_VERSION");
+    if (value == NULL || *value == '\\0') return 0;
+    char *end = NULL;
+    long minor = strtol(value, &end, 10);
+    if (end == value || *end != '\\0' || minor < 0 || minor > 2) return 0;
+    return (int) minor;
+}
+
 static bool sForcedEsProfile = false;
 
 static bool shouldReusePrimaryWindow(void) {
@@ -420,6 +431,14 @@ static void forceEglProfileEs(void) {
 
     if (majorVersion == 2) {
         SDL_GL_SetAttribute_p(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    } else if (majorVersion == 3) {
+        // SDL's ES profile previously left the minor version unspecified.
+        // Request ES 3.2 only when explicitly selected by the renderer.
+        const int minorVersion = sdlGlesMinorVersion();
+        if (minorVersion > 0) {
+            SDL_GL_SetAttribute_p(SDL_GL_CONTEXT_MINOR_VERSION, minorVersion);
+            LOG_TO_I("SDL_Hook: requesting OpenGL ES %d.%d context", majorVersion, minorVersion);
+        }
     }
 
     // GLES 不使用桌面 core profile 的 forward-compatible 标志，其余请求保持不变
