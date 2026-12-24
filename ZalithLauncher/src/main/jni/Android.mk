@@ -62,7 +62,7 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := gl_gles
 LOCAL_CFLAGS += -O3 -fvisibility=hidden -fno-strict-aliasing -D_GNU_SOURCE
 LOCAL_C_INCLUDES := $(HERE_PATH)/gles_backend/include $(HERE_PATH)/gles_backend/src
-LOCAL_LDLIBS := -ldl -llog
+LOCAL_LDLIBS := -ldl -llog -lm
 LOCAL_SRC_FILES := \
     gles_backend/src/core.c \
     gles_backend/src/custom.c \
