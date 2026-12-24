@@ -200,10 +200,10 @@ static int sdlGlesMajorVersion(void) {
 // existing ES2/ES3 renderers keep their previous context selection behavior.
 static int sdlGlesMinorVersion(void) {
     const char *value = getenv("POJAV_GLES_MINOR_VERSION");
-    if (value == NULL || *value == '\\0') return 0;
+    if (value == NULL || *value == '\0') return 0;
     char *end = NULL;
     long minor = strtol(value, &end, 10);
-    if (end == value || *end != '\\0' || minor < 0 || minor > 2) return 0;
+    if (end == value || *end != '\0' || minor < 0 || minor > 2) return 0;
     return (int) minor;
 }
 
