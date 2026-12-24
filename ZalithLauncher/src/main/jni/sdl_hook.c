@@ -235,15 +235,31 @@ static void *proxyEglCreateContext(EGLDisplay dpy, EGLConfig config, void *share
     int version = normalizeEglContextAttribs(attrib_list, fixed, 64, esSemantics);
     if (version == 0) return ctx;
 
-    LOG_TO_W("SDL_Hook: retrying eglCreateContext without KHR version attrs (CV=%d)", version);
+    const int requestedMinor = sdlGlesMinorVersion();
+    if (esSemantics && version == 3 && requestedMinor > 0) {
+        LOG_TO_W("SDL_Hook: EGL rejected requested OpenGL ES %d.%d context; retrying without minor-version attribute",
+                 version, requestedMinor);
+    } else {
+        LOG_TO_W("SDL_Hook: retrying eglCreateContext without KHR version attrs (CV=%d)", version);
+    }
     ctx = sOrigEglCreateContext(dpy, config, share, fixed);
-    if (ctx != NULL || !esSemantics || version <= 2) return ctx;
+    if (ctx != NULL) {
+        if (esSemantics && version == 3 && requestedMinor > 0) {
+            LOG_TO_W("SDL_Hook: EGL context retry succeeded with ES major version 3; minor version was not constrained");
+        }
+        return ctx;
+    }
+    if (!esSemantics || version <= 2) return ctx;
 
     // 最后仅保留当前渲染器的 ES 主版本，避免 ES3 后端降为 ES2
     int fallbackVersion = sdlGlesMajorVersion();
     LOG_TO_W("SDL_Hook: retrying eglCreateContext with renderer ES version CV=%d after CV=%d failed", fallbackVersion, version);
     EGLint fallback[3] = {EGL_CONTEXT_CLIENT_VERSION, fallbackVersion, EGL_NONE};
-    return sOrigEglCreateContext(dpy, config, share, fallback);
+    ctx = sOrigEglCreateContext(dpy, config, share, fallback);
+    if (ctx != NULL && requestedMinor > 0) {
+        LOG_TO_W("SDL_Hook: EGL context fallback succeeded at ES major version %d; ES 3.2 is not guaranteed", fallbackVersion);
+    }
+    return ctx;
 }
 
 static EGLBoolean proxyEglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list, EGLConfig *configs,
