@@ -4,4 +4,4 @@ add_library(gl_gles SHARED src/core.c src/custom.c src/enum.c src/generated_forw
 target_include_directories(gl_gles PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(gl_gles PRIVATE _GNU_SOURCE)
 target_compile_options(gl_gles PRIVATE -O3 -fvisibility=hidden -fno-strict-aliasing)
-target_link_libraries(gl_gles PRIVATE log dl)
+target_link_libraries(gl_gles PRIVATE log dl m)
