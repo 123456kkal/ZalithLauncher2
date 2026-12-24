@@ -34,8 +34,6 @@ jobs:
             find "$ANDROID_HOME" -maxdepth 4 -type f -name sdkmanager -print
             exit 1
           fi
-          # sdkmanager exits successfully after consuming the input; with pipefail,
-          # yes may receive SIGPIPE once all licenses have been accepted.
           set +o pipefail
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
@@ -56,22 +54,8 @@ jobs:
           test -n "$APK"
           unzip -p "$APK" lib/arm64-v8a/libgl_gles.so > /tmp/libgl_gles.so
           test -s /tmp/libgl_gles.so
-          llvm-nm -D --defined-only /tmp/libgl_gles.so | grep -q ' glGetString
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-debug-arm64
-          path: ZalithLauncher/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-          llvm-nm -D --defined-only /tmp/libgl_gles.so | grep -q ' glShaderSource
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-debug-arm64
-          path: ZalithLauncher/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
+          llvm-nm -D --defined-only /tmp/libgl_gles.so | grep -q glGetString
+          llvm-nm -D --defined-only /tmp/libgl_gles.so | grep -q glShaderSource
           echo "Verified arm64 libgl_gles.so exports core GL entry points."
 
       - name: Upload APK
