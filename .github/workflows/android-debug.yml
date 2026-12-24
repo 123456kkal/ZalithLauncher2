@@ -26,13 +26,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android build tools
+      # GitHub-hosted Ubuntu images already include Android command-line tools.
+      # Avoid setup-android@v3's deprecated "tools" package installation.
+      - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;25.2.9519653"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          command -v sdkmanager
           yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "ndk;25.2.9519653"
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
