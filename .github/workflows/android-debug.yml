@@ -34,7 +34,11 @@ jobs:
             find "$ANDROID_HOME" -maxdepth 4 -type f -name sdkmanager -print
             exit 1
           fi
+          # sdkmanager exits successfully after consuming the input; with pipefail,
+          # yes may receive SIGPIPE once all licenses have been accepted.
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses
+          set -o pipefail
           "$SDKMANAGER" --install "ndk;25.2.9519653"
           NDK="$ANDROID_HOME/ndk/25.2.9519653"
           test -f "$NDK/source.properties"
