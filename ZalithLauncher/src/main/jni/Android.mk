@@ -59,6 +59,21 @@ include $(BUILD_SHARED_LIBRARY)
 
 
 include $(CLEAR_VARS)
+LOCAL_MODULE := gl_gles
+LOCAL_CFLAGS += -O3 -fvisibility=hidden -fno-strict-aliasing -D_GNU_SOURCE
+LOCAL_C_INCLUDES := $(HERE_PATH)/gles_backend/include $(HERE_PATH)/gles_backend/src
+LOCAL_LDLIBS := -ldl -llog
+LOCAL_SRC_FILES := \
+    gles_backend/src/core.c \
+    gles_backend/src/custom.c \
+    gles_backend/src/enum.c \
+    gles_backend/src/generated_forwarders.c \
+    gles_backend/src/probe.c \
+    gles_backend/src/shader.c
+include $(BUILD_SHARED_LIBRARY)
+
+
+include $(CLEAR_VARS)
 LOCAL_MODULE := exithook
 LOCAL_LDLIBS := -ldl -llog
 LOCAL_SHARED_LIBRARIES := bytehook pojavexec
