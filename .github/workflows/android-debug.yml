@@ -54,8 +54,8 @@ jobs:
           test -n "$APK"
           unzip -p "$APK" lib/arm64-v8a/libgl_gles.so > /tmp/libgl_gles.so
           test -s /tmp/libgl_gles.so
-          llvm-nm -D --defined-only /tmp/libgl_gles.so | grep -q glGetString
-          llvm-nm -D --defined-only /tmp/libgl_gles.so | grep -q glShaderSource
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D --defined-only /tmp/libgl_gles.so | grep -q glGetString
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D --defined-only /tmp/libgl_gles.so | grep -q glShaderSource
           echo "Verified arm64 libgl_gles.so exports core GL entry points."
 
       - name: Upload APK
